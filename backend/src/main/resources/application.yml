@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: eventeria
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:eventeria}
+    username: ${POSTGRES_USER:eventeria}
+    password: ${POSTGRES_PASSWORD:eventeria}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
