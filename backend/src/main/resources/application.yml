@@ -64,6 +64,8 @@ app:
     send-timeout: ${OUTBOX_SEND_TIMEOUT:10s}
   analytics:
     time-zone: ${ANALYTICS_TIME_ZONE:UTC}
+  seed:
+    enabled: ${APP_SEED_ENABLED:false}
   kafka:
     partitions: ${KAFKA_TOPIC_PARTITIONS:3}
     retry-interval: ${KAFKA_CONSUMER_RETRY_INTERVAL:1s}

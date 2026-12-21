@@ -113,8 +113,6 @@ class BookingConcurrencyIntegrationTest extends BookingTestSupport {
         assertThat(statuses).allMatch(status -> status == 201 || status == 409 || status == 0);
         assertThat(confirmed(eventId)).isEqualTo((int) confirmedCount);
         assertThat(countBookings(eventId)).isEqualTo(confirmedCount);
-        System.out.printf("confirm vs expiry job -> %d confirmed, %d rejected as expired%n",
-                confirmedCount, statuses.stream().filter(status -> status == 409).count());
     }
 
     @Test

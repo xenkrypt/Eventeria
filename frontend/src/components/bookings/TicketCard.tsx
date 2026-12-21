@@ -33,7 +33,7 @@ export function TicketCard({ booking, attendeeName }: TicketCardProps) {
       />
       <div className="space-y-5 p-6">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold leading-snug">{event.title}</h2>
+          <h1 className="text-xl font-bold leading-snug">{event.title}</h1>
           <BookingStatusBadge status={booking.status} />
         </div>
         <div className="space-y-1 text-sm text-muted-foreground">

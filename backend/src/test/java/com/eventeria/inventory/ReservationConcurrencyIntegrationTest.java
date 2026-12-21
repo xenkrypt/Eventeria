@@ -28,8 +28,6 @@ class ReservationConcurrencyIntegrationTest extends ReservationTestSupport {
 
         long created = outcomes.stream().filter(o -> o.status() == 201).count();
         long rejected = outcomes.stream().filter(o -> o.status() == 409).count();
-        System.out.printf("500 requests for 100 tickets -> %d created, %d rejected, held=%d, confirmed=%d%n",
-                created, rejected, held(eventId), confirmed(eventId));
         assertThat(created).isEqualTo(100);
         assertThat(rejected).isEqualTo(400);
         assertThat(held(eventId)).isEqualTo(100);

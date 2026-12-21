@@ -23,6 +23,7 @@ export default function DiscoveryPage() {
 
   return (
     <div className="space-y-8">
+      <h1 className="sr-only">Upcoming events</h1>
       {featured.length > 0 && <FeaturedCarousel events={featured} />}
 
       <EventFilters
