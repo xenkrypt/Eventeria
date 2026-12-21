@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="eventeria_banner_with_symbol.png" alt="Eventeria" width="280">
+<img src="eventeria_symbol.png" alt="Eventeria symbol" width="120">
+
+# **Eventeria**
 
 **Discover events, book tickets without overselling, and follow sales live.**
 
