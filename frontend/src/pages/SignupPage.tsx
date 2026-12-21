@@ -11,6 +11,7 @@ import { FormField } from '@/components/forms/FormField'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { applyApiErrors } from '@/lib/forms'
+import { useExitTransition } from '@/hooks/useExitTransition'
 import { redirectTarget } from '@/lib/redirect'
 import { cn } from '@/lib/utils'
 import { signupSchema, type SignupValues } from '@/schemas/auth'
@@ -27,6 +28,7 @@ export default function SignupPage() {
   const { state } = useLocation()
   const [formError, setFormError] = useState<string | null>(null)
   const target = redirectTarget(state)
+  const { leaving, leave } = useExitTransition()
 
   const {
     register,
@@ -47,16 +49,18 @@ export default function SignupPage() {
   const onSubmit = handleSubmit((values) => {
     setFormError(null)
     mutation.mutate(values, {
-      onSuccess: (response) => {
-        signIn(response)
-        void navigate(target, { replace: true })
-      },
+      onSuccess: (response) =>
+        leave(() => {
+          signIn(response)
+          void navigate(target, { replace: true })
+        }),
       onError: (error) => setFormError(applyApiErrors(error, setError, ['name', 'email', 'password', 'role'])),
     })
   })
 
   return (
     <AuthCard
+      leaving={leaving}
       title="Create your account"
       subtitle="Join Eventeria in a minute."
       footer={
@@ -68,7 +72,7 @@ export default function SignupPage() {
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="stagger space-y-4">
         <FormError message={formError} />
         <fieldset className="grid grid-cols-2 gap-3">
           <legend className="sr-only">Account type</legend>
@@ -77,7 +81,7 @@ export default function SignupPage() {
               key={option.value}
               className={cn(
                 'cursor-pointer rounded-xl border p-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                role === option.value ? 'border-violet-600 bg-violet-50 dark:bg-violet-950/30' : 'hover:bg-muted',
+                role === option.value ? 'border-brand bg-brand/10' : 'hover:bg-muted',
               )}
             >
               <input type="radio" value={option.value} className="sr-only" {...register('role')} />
@@ -101,7 +105,7 @@ export default function SignupPage() {
             {...register('password')}
           />
         </FormField>
-        <Button type="submit" className="h-10 w-full" disabled={mutation.isPending}>
+        <Button type="submit" className="h-10 w-full" disabled={mutation.isPending || leaving}>
           {mutation.isPending ? 'Creating account…' : 'Sign up'}
         </Button>
       </form>

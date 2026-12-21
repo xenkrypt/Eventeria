@@ -21,7 +21,7 @@ export default function CheckoutPage() {
           description="This reservation does not exist or belongs to another account."
           action={
             <Button asChild>
-              <Link to="/">Browse events</Link>
+              <Link to="/events">Browse events</Link>
             </Button>
           }
         />

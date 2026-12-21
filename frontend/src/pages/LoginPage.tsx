@@ -11,6 +11,7 @@ import { FormField } from '@/components/forms/FormField'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { applyApiErrors } from '@/lib/forms'
+import { useExitTransition } from '@/hooks/useExitTransition'
 import { redirectTarget } from '@/lib/redirect'
 import { loginSchema, type LoginValues } from '@/schemas/auth'
 
@@ -20,6 +21,7 @@ export default function LoginPage() {
   const { state } = useLocation()
   const [formError, setFormError] = useState<string | null>(null)
   const target = redirectTarget(state)
+  const { leaving, leave } = useExitTransition()
 
   const {
     register,
@@ -35,16 +37,18 @@ export default function LoginPage() {
   const onSubmit = handleSubmit((values) => {
     setFormError(null)
     mutation.mutate(values, {
-      onSuccess: (response) => {
-        signIn(response)
-        void navigate(target, { replace: true })
-      },
+      onSuccess: (response) =>
+        leave(() => {
+          signIn(response)
+          void navigate(target, { replace: true })
+        }),
       onError: (error) => setFormError(applyApiErrors(error, setError, ['email', 'password'])),
     })
   })
 
   return (
     <AuthCard
+      leaving={leaving}
       title="Welcome back"
       subtitle="Log in to manage your events."
       footer={
@@ -56,7 +60,7 @@ export default function LoginPage() {
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="stagger space-y-4">
         <FormError message={formError} />
         <FormField label="Email" htmlFor="email" error={errors.email?.message}>
           <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register('email')} />
@@ -70,7 +74,7 @@ export default function LoginPage() {
             {...register('password')}
           />
         </FormField>
-        <Button type="submit" className="h-10 w-full" disabled={mutation.isPending}>
+        <Button type="submit" className="h-10 w-full" disabled={mutation.isPending || leaving}>
           {mutation.isPending ? 'Logging in…' : 'Log in'}
         </Button>
       </form>

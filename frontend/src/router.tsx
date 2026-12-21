@@ -3,6 +3,7 @@ import { ProtectedRoute } from '@/auth/ProtectedRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
 import BookingsPage from '@/pages/BookingsPage'
 import DiscoveryPage from '@/pages/DiscoveryPage'
+import HomePage from '@/pages/HomePage'
 import EventCreatePage from '@/pages/EventCreatePage'
 import EventAnalyticsPage from '@/pages/EventAnalyticsPage'
 import EventDetailPage from '@/pages/EventDetailPage'
@@ -21,7 +22,8 @@ export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
-      { index: true, element: <DiscoveryPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'events', element: <DiscoveryPage /> },
       { path: 'events/:id', element: <EventDetailPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'signup', element: <SignupPage /> },

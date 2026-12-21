@@ -21,7 +21,7 @@ export default function BookingsPage() {
           description="When you book an event, your tickets will show up here."
           action={
             <Button asChild>
-              <Link to="/">Discover events</Link>
+              <Link to="/events">Discover events</Link>
             </Button>
           }
         />

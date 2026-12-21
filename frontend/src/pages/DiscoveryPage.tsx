@@ -1,6 +1,6 @@
 import { EventCard } from '@/components/events/EventCard'
 import { EventFilters } from '@/components/events/EventFilters'
-import { FeaturedBanner } from '@/components/events/FeaturedBanner'
+import { FeaturedCarousel } from '@/components/events/FeaturedCarousel'
 import { Pagination } from '@/components/events/Pagination'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button'
 import { useDiscoveryFilters } from '@/hooks/useDiscoveryFilters'
 import { useCategories, useEvents } from '@/hooks/useEvents'
 
+const FEATURED_COUNT = 8
+
 export default function DiscoveryPage() {
   const { filters, hasFilters, setFilters, setPage, clearFilters } = useDiscoveryFilters()
   const categories = useCategories()
@@ -16,12 +18,12 @@ export default function DiscoveryPage() {
 
   const data = events.data
   const showFeatured = !hasFilters && filters.page === 1 && data !== undefined && data.content.length > 0
-  const featured = showFeatured ? data.content[0] : undefined
-  const gridEvents = data ? (featured ? data.content.slice(1) : data.content) : []
+  const featured = showFeatured ? data.content.slice(0, FEATURED_COUNT) : []
+  const gridEvents = data ? data.content : []
 
   return (
     <div className="space-y-8">
-      {featured && <FeaturedBanner event={featured} />}
+      {featured.length > 0 && <FeaturedCarousel events={featured} />}
 
       <EventFilters
         filters={filters}
@@ -59,7 +61,7 @@ export default function DiscoveryPage() {
             {data.totalElements} {data.totalElements === 1 ? 'event' : 'events'}
           </p>
           {gridEvents.length > 0 && (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {gridEvents.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}

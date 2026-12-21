@@ -17,7 +17,7 @@ function backLink(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'backTo' in state && typeof state.backTo === 'string') {
     return state.backTo
   }
-  return '/'
+  return '/events'
 }
 
 export default function EventDetailPage() {
@@ -44,7 +44,7 @@ export default function EventDetailPage() {
             description="It may have been removed or is not published yet."
             action={
               <Button asChild>
-                <Link to="/">Browse events</Link>
+                <Link to="/events">Browse events</Link>
               </Button>
             }
           />
@@ -84,21 +84,21 @@ export default function EventDetailPage() {
         <aside className="h-fit space-y-4 rounded-2xl border p-6">
           <dl className="space-y-4 text-sm">
             <div className="flex gap-3">
-              <CalendarDays className="mt-0.5 size-5 shrink-0 text-violet-600" />
+              <CalendarDays className="mt-0.5 size-5 shrink-0 text-brand" />
               <div>
                 <dt className="text-muted-foreground">Date and time</dt>
                 <dd className="font-medium">{formatDateTime(data.startsAt)}</dd>
               </div>
             </div>
             <div className="flex gap-3">
-              <MapPin className="mt-0.5 size-5 shrink-0 text-violet-600" />
+              <MapPin className="mt-0.5 size-5 shrink-0 text-brand" />
               <div>
                 <dt className="text-muted-foreground">Venue</dt>
                 <dd className="font-medium">{data.location}</dd>
               </div>
             </div>
             <div className="flex gap-3">
-              <Wallet className="mt-0.5 size-5 shrink-0 text-violet-600" />
+              <Wallet className="mt-0.5 size-5 shrink-0 text-brand" />
               <div>
                 <dt className="text-muted-foreground">Price</dt>
                 <dd className="font-medium">{formatPrice(data.priceCents)}</dd>

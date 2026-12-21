@@ -25,12 +25,12 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
       onClick={open}
       className={cn(
         'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-muted',
-        !notification.read && 'bg-violet-50 dark:bg-violet-950/30',
+        !notification.read && 'bg-brand/10',
       )}
     >
       <span
         aria-hidden="true"
-        className={cn('mt-1.5 size-2 shrink-0 rounded-full', notification.read ? 'bg-transparent' : 'bg-violet-600')}
+        className={cn('mt-1.5 size-2 shrink-0 rounded-full', notification.read ? 'bg-transparent' : 'bg-brand')}
       />
       <span className="min-w-0 flex-1 space-y-0.5">
         <span className={cn('block text-sm', !notification.read && 'font-semibold')}>

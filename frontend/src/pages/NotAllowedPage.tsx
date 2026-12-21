@@ -11,7 +11,7 @@ export default function NotAllowedPage() {
         This area is only available to organizer accounts. Sign in with an organizer account to continue.
       </p>
       <Button className="mt-6" asChild>
-        <Link to="/">Back to events</Link>
+        <Link to="/events">Back to events</Link>
       </Button>
     </div>
   )
