@@ -1,0 +1,73 @@
+import { EventCard } from '@/components/events/EventCard'
+import { EventFilters } from '@/components/events/EventFilters'
+import { FeaturedBanner } from '@/components/events/FeaturedBanner'
+import { Pagination } from '@/components/events/Pagination'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { ErrorState } from '@/components/feedback/ErrorState'
+import { EventGridSkeleton } from '@/components/feedback/LoadingState'
+import { Button } from '@/components/ui/button'
+import { useDiscoveryFilters } from '@/hooks/useDiscoveryFilters'
+import { useCategories, useEvents } from '@/hooks/useEvents'
+
+export default function DiscoveryPage() {
+  const { filters, hasFilters, setFilters, setPage, clearFilters } = useDiscoveryFilters()
+  const categories = useCategories()
+  const events = useEvents(filters)
+
+  const data = events.data
+  const showFeatured = !hasFilters && filters.page === 1 && data !== undefined && data.content.length > 0
+  const featured = showFeatured ? data.content[0] : undefined
+  const gridEvents = data ? (featured ? data.content.slice(1) : data.content) : []
+
+  return (
+    <div className="space-y-8">
+      {featured && <FeaturedBanner event={featured} />}
+
+      <EventFilters
+        filters={filters}
+        categories={categories.data ?? []}
+        hasFilters={hasFilters}
+        onChange={setFilters}
+        onClear={clearFilters}
+      />
+
+      {events.isPending && <EventGridSkeleton />}
+
+      {events.isError && <ErrorState message={events.error.message} onRetry={() => void events.refetch()} />}
+
+      {data && data.totalElements === 0 && (
+        <EmptyState
+          title={hasFilters ? 'No events match your filters' : 'No upcoming events yet'}
+          description={
+            hasFilters ? 'Try a different search or clear the filters.' : 'Check back soon for new events.'
+          }
+          action={hasFilters ? <Button onClick={clearFilters}>Clear filters</Button> : undefined}
+        />
+      )}
+
+      {data && data.totalElements > 0 && filters.page > data.totalPages && (
+        <EmptyState
+          title="That page does not exist"
+          description={`There ${data.totalPages === 1 ? 'is only 1 page' : `are only ${data.totalPages} pages`} of results.`}
+          action={<Button onClick={() => setPage(1)}>Go to the first page</Button>}
+        />
+      )}
+
+      {data && data.totalElements > 0 && filters.page <= data.totalPages && (
+        <section aria-label="Events" className="space-y-6">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {data.totalElements} {data.totalElements === 1 ? 'event' : 'events'}
+          </p>
+          {gridEvents.length > 0 && (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {gridEvents.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          )}
+          <Pagination page={filters.page} totalPages={data.totalPages} onPageChange={setPage} />
+        </section>
+      )}
+    </div>
+  )
+}

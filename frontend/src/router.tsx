@@ -1,0 +1,34 @@
+import { createBrowserRouter } from 'react-router'
+import { ProtectedRoute } from '@/auth/ProtectedRoute'
+import { AppLayout } from '@/components/layout/AppLayout'
+import DiscoveryPage from '@/pages/DiscoveryPage'
+import EventCreatePage from '@/pages/EventCreatePage'
+import EventDetailPage from '@/pages/EventDetailPage'
+import EventEditPage from '@/pages/EventEditPage'
+import LoginPage from '@/pages/LoginPage'
+import NotAllowedPage from '@/pages/NotAllowedPage'
+import NotFoundPage from '@/pages/NotFoundPage'
+import OrganizerEventsPage from '@/pages/OrganizerEventsPage'
+import SignupPage from '@/pages/SignupPage'
+
+export const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <DiscoveryPage /> },
+      { path: 'events/:id', element: <EventDetailPage /> },
+      { path: 'login', element: <LoginPage /> },
+      { path: 'signup', element: <SignupPage /> },
+      { path: 'not-allowed', element: <NotAllowedPage /> },
+      {
+        element: <ProtectedRoute role="ORGANIZER" />,
+        children: [
+          { path: 'organizer/events', element: <OrganizerEventsPage /> },
+          { path: 'organizer/events/new', element: <EventCreatePage /> },
+          { path: 'organizer/events/:id/edit', element: <EventEditPage /> },
+        ],
+      },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+])

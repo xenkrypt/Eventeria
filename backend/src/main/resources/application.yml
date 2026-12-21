@@ -1,6 +1,8 @@
 spring:
   application:
     name: eventeria
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:eventeria}
     username: ${POSTGRES_USER:eventeria}
@@ -8,11 +10,23 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+    open-in-view: false
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-do-not-use-in-production-0123456789}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  uploads:
+    dir: ${UPLOADS_DIR:./uploads}
