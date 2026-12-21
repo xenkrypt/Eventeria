@@ -8,6 +8,7 @@ import EventDetailPage from '@/pages/EventDetailPage'
 import EventEditPage from '@/pages/EventEditPage'
 import LoginPage from '@/pages/LoginPage'
 import NotAllowedPage from '@/pages/NotAllowedPage'
+import NotificationsPage from '@/pages/NotificationsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import OrganizerEventsPage from '@/pages/OrganizerEventsPage'
 import SignupPage from '@/pages/SignupPage'
@@ -38,6 +39,10 @@ export const router = createBrowserRouter([
           { path: 'bookings', element: <BookingsPage /> },
           { path: 'tickets/:bookingId', element: <TicketPage /> },
         ],
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [{ path: 'notifications', element: <NotificationsPage /> }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

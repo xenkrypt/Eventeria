@@ -28,6 +28,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -38,6 +39,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.kafka.KafkaContainer;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -47,10 +49,13 @@ public abstract class IntegrationTest {
     @ServiceConnection
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16.16");
 
+    protected static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.4.0");
+
     static final Path UPLOADS_DIR;
 
     static {
         POSTGRES.start();
+        KAFKA.start();
         try {
             UPLOADS_DIR = Files.createTempDirectory("eventeria-uploads");
         } catch (IOException ex) {
@@ -89,12 +94,33 @@ public abstract class IntegrationTest {
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("app.uploads.dir", UPLOADS_DIR::toString);
         registry.add("app.reservations.expiry-interval", () -> "1h");
+        registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
+        registry.add("app.kafka.retry-interval", () -> "100ms");
+        registry.add("app.kafka.max-retries", () -> "2");
+        registry.add("app.outbox.send-timeout", () -> "3s");
+        registry.add("spring.kafka.producer.properties.max.block.ms", () -> "2000");
+        registry.add("spring.kafka.producer.properties.request.timeout.ms", () -> "2000");
+        registry.add("spring.kafka.producer.properties.delivery.timeout.ms", () -> "6000");
     }
 
     @BeforeEach
     void cleanDatabase() {
         clock.reset();
-        jdbc.execute("TRUNCATE TABLE events, users CASCADE");
+        truncateTables();
+    }
+
+    // The outbox publisher and the Kafka consumer keep running in the background and can deadlock with TRUNCATE.
+    private void truncateTables() {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                jdbc.execute("TRUNCATE TABLE events, users, outbox_events, processed_events CASCADE");
+                return;
+            } catch (PessimisticLockingFailureException ex) {
+                if (attempt == 5) {
+                    throw ex;
+                }
+            }
+        }
     }
 
     protected record TestUser(UUID id, String token) {}

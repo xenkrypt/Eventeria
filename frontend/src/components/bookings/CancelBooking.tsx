@@ -36,8 +36,9 @@ export function CancelBooking({ booking }: { booking: BookingDto }) {
           <DialogHeader>
             <DialogTitle>Cancel this booking?</DialogTitle>
             <DialogDescription>
-              Your {booking.quantity === 1 ? 'ticket is' : `${booking.quantity} tickets are`} released straight away and
-              go back on sale. This cannot be undone. You can cancel until {formatDateTime(booking.cancellableUntil)}.
+              {booking.quantity === 1
+                ? 'Your ticket is released straight away and goes back on sale.'
+                : `Your ${booking.quantity} tickets are released straight away and go back on sale.`} This cannot be undone. You can cancel until {formatDateTime(booking.cancellableUntil)}.
             </DialogDescription>
           </DialogHeader>
           {cancel.isError && (

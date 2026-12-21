@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { cancelBooking, getBooking, listBookings } from '@/api/bookings'
 import { confirmReservation } from '@/api/reservations'
 import { eventKeys } from '@/hooks/useEvents'
+import { notificationKeys } from '@/hooks/useNotifications'
 import type { BookingDto } from '@/types/bookings'
 
 export const bookingKeys = {
@@ -20,6 +21,7 @@ function useRefreshBookings() {
     queryClient.setQueryData(bookingKeys.detail(booking.id), booking)
     void queryClient.invalidateQueries({ queryKey: bookingKeys.all })
     void queryClient.invalidateQueries({ queryKey: eventKeys.publicEvents })
+    void queryClient.invalidateQueries({ queryKey: notificationKeys.all })
   }
 }
 

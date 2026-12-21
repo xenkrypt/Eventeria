@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { Menu, Ticket, X } from 'lucide-react'
 import { useAuth } from '@/auth/useAuth'
+import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -23,16 +24,18 @@ export function Navbar() {
           Eventeria
         </Link>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X /> : <Menu />}
-        </Button>
+        <div className="flex items-center gap-1 md:hidden">
+          {user && <NotificationBell />}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X /> : <Menu />}
+          </Button>
+        </div>
 
         <nav
           className={cn(
@@ -61,6 +64,7 @@ export function Navbar() {
           <div className="mt-2 flex items-center gap-2 md:ml-4 md:mt-0">
             {user ? (
               <>
+                <NotificationBell className="max-md:hidden" />
                 <span className="px-1 text-sm text-muted-foreground">{user.name}</span>
                 <Button
                   variant="outline"
