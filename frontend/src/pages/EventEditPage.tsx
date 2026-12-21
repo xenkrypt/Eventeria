@@ -35,6 +35,7 @@ export default function EventEditPage() {
         submitLabel="Save changes"
         pendingLabel="Saving…"
         isPending={update.isPending}
+        capacityLocked={event.data.status === 'PUBLISHED'}
         onSubmit={(input, onError) =>
           update.mutate(input, { onSuccess: () => void navigate('/organizer/events'), onError })
         }

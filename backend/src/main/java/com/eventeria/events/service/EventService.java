@@ -14,14 +14,17 @@ import com.eventeria.events.entity.EventCategory;
 import com.eventeria.events.entity.EventStatus;
 import com.eventeria.events.repository.EventRepository;
 import com.eventeria.events.repository.EventSpecifications;
+import com.eventeria.inventory.service.InventoryService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -36,6 +39,7 @@ public class EventService {
 
     private final EventRepository events;
     private final UserRepository users;
+    private final InventoryService inventory;
     private final Clock clock;
 
     public List<String> categories() {
@@ -59,27 +63,29 @@ public class EventService {
                 Math.max(page, 0),
                 Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
                 Sort.by("startsAt").ascending().and(Sort.by("id")));
-        return PageResponse.from(events.findAll(spec, pageable).map(EventResponse::from));
+        Page<Event> result = events.findAll(spec, pageable);
+        Map<UUID, Integer> available = availability(result.getContent());
+        return PageResponse.from(result.map(event -> EventResponse.from(event, available.get(event.getId()))));
     }
 
     @Transactional(readOnly = true)
     public EventResponse getPublished(UUID id) {
         return events.findById(id)
                 .filter(event -> event.getStatus() == EventStatus.PUBLISHED)
-                .map(EventResponse::from)
+                .map(this::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
     }
 
     @Transactional(readOnly = true)
     public List<EventResponse> listOwn(UUID organizerId) {
-        return events.findByOrganizerIdOrderByUpdatedAtDesc(organizerId).stream()
-                .map(EventResponse::from)
-                .toList();
+        List<Event> own = events.findByOrganizerIdOrderByUpdatedAtDesc(organizerId);
+        Map<UUID, Integer> available = availability(own);
+        return own.stream().map(event -> EventResponse.from(event, available.get(event.getId()))).toList();
     }
 
     @Transactional(readOnly = true)
     public EventResponse getOwn(UUID organizerId, UUID id) {
-        return EventResponse.from(loadOwned(organizerId, id));
+        return toResponse(loadOwned(organizerId, id));
     }
 
     @Transactional
@@ -89,7 +95,7 @@ public class EventService {
                 .status(EventStatus.DRAFT)
                 .build();
         apply(event, request);
-        return EventResponse.from(events.save(event));
+        return EventResponse.from(events.save(event), null);
     }
 
     @Transactional
@@ -98,8 +104,11 @@ public class EventService {
         if (event.getStatus() == EventStatus.CANCELLED) {
             throw new ConflictException("Cancelled events cannot be edited");
         }
+        if (event.getStatus() == EventStatus.PUBLISHED && request.capacity() != event.getCapacity()) {
+            throw new ConflictException("Capacity cannot be changed once an event is published");
+        }
         apply(event, request);
-        return EventResponse.from(events.saveAndFlush(event));
+        return toResponse(events.saveAndFlush(event));
     }
 
     @Transactional
@@ -112,7 +121,17 @@ public class EventService {
             throw new BadRequestException("Start time must be in the future to publish");
         }
         event.setStatus(EventStatus.PUBLISHED);
-        return EventResponse.from(events.saveAndFlush(event));
+        Event published = events.saveAndFlush(event);
+        inventory.open(published.getId(), published.getCapacity());
+        return toResponse(published);
+    }
+
+    private EventResponse toResponse(Event event) {
+        return EventResponse.from(event, availability(List.of(event)).get(event.getId()));
+    }
+
+    private Map<UUID, Integer> availability(List<Event> source) {
+        return inventory.availableTickets(source.stream().map(Event::getId).toList());
     }
 
     private Event loadOwned(UUID organizerId, UUID id) {

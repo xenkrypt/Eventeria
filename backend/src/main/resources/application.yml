@@ -30,3 +30,7 @@ app:
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
   uploads:
     dir: ${UPLOADS_DIR:./uploads}
+  reservations:
+    hold-duration: ${RESERVATION_HOLD_DURATION:5m}
+    max-per-reservation: ${RESERVATION_MAX_PER_RESERVATION:6}
+    expiry-interval: ${RESERVATION_EXPIRY_INTERVAL:30s}

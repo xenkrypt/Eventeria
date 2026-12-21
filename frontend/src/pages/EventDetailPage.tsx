@@ -6,9 +6,11 @@ import { EventPoster } from '@/components/events/EventPoster'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { PageLoader } from '@/components/feedback/LoadingState'
+import { ReservePanel } from '@/components/reservations/ReservePanel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useEvent } from '@/hooks/useEvents'
+import { AVAILABILITY_REFRESH_MS } from '@/lib/availability'
 import { formatDateTime, formatPrice, humanize } from '@/lib/format'
 
 function backLink(state: unknown): string {
@@ -22,7 +24,7 @@ export default function EventDetailPage() {
   const { id = '' } = useParams()
   const { state } = useLocation()
   const { user } = useAuth()
-  const event = useEvent(id)
+  const event = useEvent(id, AVAILABILITY_REFRESH_MS)
 
   const back = (
     <Link to={backLink(state)} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -32,7 +34,7 @@ export default function EventDetailPage() {
 
   if (event.isPending) return <PageLoader label="Loading event" />
 
-  if (event.isError) {
+  if (!event.data) {
     if (event.error instanceof ApiError && event.error.status === 404) {
       return (
         <div className="space-y-6">
@@ -52,7 +54,7 @@ export default function EventDetailPage() {
     return (
       <div className="space-y-6">
         {back}
-        <ErrorState message={event.error.message} onRetry={() => void event.refetch()} />
+        <ErrorState message={event.error?.message ?? 'Unable to load this event.'} onRetry={() => void event.refetch()} />
       </div>
     )
   }
@@ -103,6 +105,7 @@ export default function EventDetailPage() {
               </div>
             </div>
           </dl>
+          <ReservePanel event={data} />
           {isOwner && (
             <Button variant="outline" className="w-full" asChild>
               <Link to={`/organizer/events/${data.id}/edit`}>

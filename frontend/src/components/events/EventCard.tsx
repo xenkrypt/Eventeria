@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router'
 import { MapPin } from 'lucide-react'
+import { AvailabilityBadge } from '@/components/events/AvailabilityBadge'
 import { EventPoster } from '@/components/events/EventPoster'
 import { Badge } from '@/components/ui/badge'
 import { formatDateTime, formatDay, formatPrice, humanize } from '@/lib/format'
@@ -34,10 +35,13 @@ export function EventCard({ event }: { event: EventDto }) {
         </p>
         <h3 className="line-clamp-2 text-lg font-semibold leading-snug">{event.title}</h3>
         <p className="text-sm text-muted-foreground">{formatDateTime(event.startsAt)}</p>
-        <p className="flex items-center gap-1 text-sm text-muted-foreground">
-          <MapPin className="size-3.5 shrink-0" />
-          <span className="truncate">{event.location}</span>
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+            <MapPin className="size-3.5 shrink-0" />
+            <span className="truncate">{event.location}</span>
+          </p>
+          <AvailabilityBadge availableTickets={event.availableTickets} />
+        </div>
       </div>
     </Link>
   )

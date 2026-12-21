@@ -13,10 +13,14 @@ export class ApiError extends Error {
   }
 }
 
+export const isTransientError = (error: unknown): boolean =>
+  error instanceof ApiError && (error.status === 0 || error.status >= 500)
+
 type QueryValue = string | number | undefined
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT'
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  headers?: Record<string, string>
   body?: unknown
   formData?: FormData
   query?: Record<string, QueryValue>
@@ -43,7 +47,7 @@ async function toApiError(response: Response): Promise<ApiError> {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = { ...options.headers }
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
@@ -67,5 +71,6 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   if (!response.ok) throw await toApiError(response)
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

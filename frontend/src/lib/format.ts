@@ -38,3 +38,8 @@ export const toDateTimeLocal = (iso: string): string => {
 }
 
 export const centsToInput = (cents: number): string => String(cents / 100)
+
+export const formatCountdown = (milliseconds: number): string => {
+  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000))
+  return `${pad(Math.floor(totalSeconds / 60))}:${pad(totalSeconds % 60)}`
+}

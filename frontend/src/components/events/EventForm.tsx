@@ -22,10 +22,11 @@ interface EventFormProps {
   submitLabel: string
   pendingLabel: string
   isPending: boolean
+  capacityLocked?: boolean
   onSubmit: (input: EventInput, onError: (error: unknown) => void) => void
 }
 
-export function EventForm({ initialValues, submitLabel, pendingLabel, isPending, onSubmit }: EventFormProps) {
+export function EventForm({ initialValues, submitLabel, pendingLabel, isPending, capacityLocked = false, onSubmit }: EventFormProps) {
   const categories = useCategories()
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -85,8 +86,22 @@ export function EventForm({ initialValues, submitLabel, pendingLabel, isPending,
         <FormField label="Price (₹)" htmlFor="price" error={errors.price?.message} hint="Use 0 for a free event">
           <Input id="price" type="number" min="0" step="0.01" inputMode="decimal" aria-invalid={!!errors.price} {...register('price')} />
         </FormField>
-        <FormField label="Capacity" htmlFor="capacity" error={errors.capacity?.message}>
-          <Input id="capacity" type="number" min="1" step="1" inputMode="numeric" aria-invalid={!!errors.capacity} {...register('capacity')} />
+        <FormField
+          label="Capacity"
+          htmlFor="capacity"
+          error={errors.capacity?.message}
+          hint={capacityLocked ? 'Locked once an event is published' : undefined}
+        >
+          <Input
+            id="capacity"
+            type="number"
+            min="1"
+            step="1"
+            inputMode="numeric"
+            readOnly={capacityLocked}
+            aria-invalid={!!errors.capacity}
+            {...register('capacity')}
+          />
         </FormField>
       </div>
 

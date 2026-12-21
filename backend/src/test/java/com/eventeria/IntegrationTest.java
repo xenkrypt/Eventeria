@@ -5,14 +5,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.eventeria.auth.entity.Role;
+import com.eventeria.common.security.JwtService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,7 +24,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -33,6 +41,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(IntegrationTest.TestClockConfig.class)
 public abstract class IntegrationTest {
 
     @ServiceConnection
@@ -60,13 +69,31 @@ public abstract class IntegrationTest {
     @Autowired
     protected JdbcTemplate jdbc;
 
+    @Autowired
+    protected TestClock clock;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @TestConfiguration
+    static class TestClockConfig {
+
+        @Bean
+        @Primary
+        TestClock testClock() {
+            return new TestClock();
+        }
+    }
+
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("app.uploads.dir", UPLOADS_DIR::toString);
+        registry.add("app.reservations.expiry-interval", () -> "1h");
     }
 
     @BeforeEach
     void cleanDatabase() {
+        clock.reset();
         jdbc.execute("TRUNCATE TABLE events, users CASCADE");
     }
 
@@ -81,6 +108,19 @@ public abstract class IntegrationTest {
                 "role", role.name());
         JsonNode response = read(send(post("/api/auth/register"), null, body).andExpect(status().isCreated()));
         return new TestUser(UUID.fromString(response.at("/user/id").asText()), response.get("token").asText());
+    }
+
+    protected List<TestUser> insertAttendees(int count) {
+        int start = SEQUENCE.getAndAdd(count);
+        List<TestUser> attendees = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            UUID id = UUID.randomUUID();
+            String email = "bulk" + (start + i) + "@example.com";
+            jdbc.update("INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, 'unused', 'ATTENDEE')",
+                    id, "Bulk " + (start + i), email);
+            attendees.add(new TestUser(id, jwtService.generateToken(id, email, Role.ATTENDEE)));
+        }
+        return attendees;
     }
 
     protected Map<String, Object> eventBody(String title, String category, String location, Instant startsAt) {

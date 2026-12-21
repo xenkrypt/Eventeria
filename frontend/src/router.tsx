@@ -10,6 +10,7 @@ import NotAllowedPage from '@/pages/NotAllowedPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import OrganizerEventsPage from '@/pages/OrganizerEventsPage'
 import SignupPage from '@/pages/SignupPage'
+import CheckoutPage from '@/pages/CheckoutPage'
 
 export const router = createBrowserRouter([
   {
@@ -27,6 +28,10 @@ export const router = createBrowserRouter([
           { path: 'organizer/events/new', element: <EventCreatePage /> },
           { path: 'organizer/events/:id/edit', element: <EventEditPage /> },
         ],
+      },
+      {
+        element: <ProtectedRoute role="ATTENDEE" />,
+        children: [{ path: 'checkout/:reservationId', element: <CheckoutPage /> }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

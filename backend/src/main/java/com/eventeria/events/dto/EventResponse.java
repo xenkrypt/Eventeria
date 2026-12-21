@@ -17,11 +17,12 @@ public record EventResponse(
         String posterUrl,
         int priceCents,
         int capacity,
+        Integer availableTickets,
         EventStatus status,
         Instant createdAt,
         Instant updatedAt) {
 
-    public static EventResponse from(Event event) {
+    public static EventResponse from(Event event, Integer availableTickets) {
         return new EventResponse(
                 event.getId(),
                 event.getOrganizer().getId(),
@@ -33,6 +34,7 @@ public record EventResponse(
                 event.getPosterUrl(),
                 event.getPriceCents(),
                 event.getCapacity(),
+                availableTickets,
                 event.getStatus(),
                 event.getCreatedAt(),
                 event.getUpdatedAt());

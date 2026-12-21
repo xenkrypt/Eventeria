@@ -11,6 +11,7 @@ export interface EventDto {
   posterUrl: string | null
   priceCents: number
   capacity: number
+  availableTickets: number | null
   status: EventStatus
   createdAt: string
   updatedAt: string

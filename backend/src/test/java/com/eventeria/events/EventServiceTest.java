@@ -20,6 +20,7 @@ import com.eventeria.events.entity.EventCategory;
 import com.eventeria.events.entity.EventStatus;
 import com.eventeria.events.repository.EventRepository;
 import com.eventeria.events.service.EventService;
+import com.eventeria.inventory.service.InventoryService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -50,12 +51,15 @@ class EventServiceTest {
     @Mock
     private UserRepository users;
 
+    @Mock
+    private InventoryService inventory;
+
     private EventService service;
     private final User owner = User.builder().id(UUID.randomUUID()).role(Role.ORGANIZER).build();
 
     @BeforeEach
     void setUp() {
-        service = new EventService(events, users, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new EventService(events, users, inventory, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private EventRequest request(String title, Instant startsAt) {
@@ -112,6 +116,7 @@ class EventServiceTest {
     @Test
     void updateAppliesChangesAndKeepsStatus() {
         Event event = existing(EventStatus.PUBLISHED, NOW.plusSeconds(60));
+        event.setCapacity(80);
         when(events.findById(event.getId())).thenReturn(Optional.of(event));
         when(events.saveAndFlush(event)).thenReturn(event);
 
@@ -123,12 +128,33 @@ class EventServiceTest {
     }
 
     @Test
-    void publishMovesDraftToPublished() {
+    void updateRejectsCapacityChangeOncePublished() {
+        Event event = existing(EventStatus.PUBLISHED, NOW.plusSeconds(60));
+        when(events.findById(event.getId())).thenReturn(Optional.of(event));
+
+        assertThatThrownBy(() -> service.update(owner.getId(), event.getId(), request("X", NOW.plusSeconds(60))))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("Capacity");
+    }
+
+    @Test
+    void updateAllowsCapacityChangeWhileDraft() {
+        Event event = existing(EventStatus.DRAFT, NOW.plusSeconds(60));
+        when(events.findById(event.getId())).thenReturn(Optional.of(event));
+        when(events.saveAndFlush(event)).thenReturn(event);
+
+        assertThat(service.update(owner.getId(), event.getId(), request("X", NOW.plusSeconds(60))).capacity())
+                .isEqualTo(80);
+    }
+
+    @Test
+    void publishMovesDraftToPublishedAndOpensInventory() {
         Event event = existing(EventStatus.DRAFT, NOW.plusSeconds(60));
         when(events.findById(event.getId())).thenReturn(Optional.of(event));
         when(events.saveAndFlush(event)).thenReturn(event);
 
         assertThat(service.publish(owner.getId(), event.getId()).status()).isEqualTo(EventStatus.PUBLISHED);
+        verify(inventory).open(event.getId(), 10);
     }
 
     @Test

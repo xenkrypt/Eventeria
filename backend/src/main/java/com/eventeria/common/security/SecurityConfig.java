@@ -21,6 +21,7 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, SecurityErrorHandler errors)
             throws Exception {
         String organizer = Role.ORGANIZER.name();
+        String attendee = Role.ATTENDEE.name();
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -33,6 +34,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**", "/uploads/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/events/*/reservations").hasRole(attendee)
+                        .requestMatchers("/api/reservations/**").hasRole(attendee)
                         .requestMatchers("/api/events/**", "/api/organizer/**", "/api/uploads/**").hasRole(organizer)
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
