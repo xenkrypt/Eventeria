@@ -35,7 +35,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**", "/uploads/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/events/*/reservations").hasRole(attendee)
-                        .requestMatchers("/api/reservations/**").hasRole(attendee)
+                        .requestMatchers("/api/reservations/**", "/api/bookings/**").hasRole(attendee)
                         .requestMatchers("/api/events/**", "/api/organizer/**", "/api/uploads/**").hasRole(organizer)
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)

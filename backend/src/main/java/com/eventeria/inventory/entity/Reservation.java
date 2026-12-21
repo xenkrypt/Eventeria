@@ -62,6 +62,10 @@ public class Reservation {
         return status == ReservationStatus.HELD;
     }
 
+    public void confirm() {
+        status = ReservationStatus.CONFIRMED;
+    }
+
     public void expire() {
         status = ReservationStatus.EXPIRED;
     }

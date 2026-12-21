@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { ProtectedRoute } from '@/auth/ProtectedRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
+import BookingsPage from '@/pages/BookingsPage'
 import DiscoveryPage from '@/pages/DiscoveryPage'
 import EventCreatePage from '@/pages/EventCreatePage'
 import EventDetailPage from '@/pages/EventDetailPage'
@@ -10,6 +11,7 @@ import NotAllowedPage from '@/pages/NotAllowedPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import OrganizerEventsPage from '@/pages/OrganizerEventsPage'
 import SignupPage from '@/pages/SignupPage'
+import TicketPage from '@/pages/TicketPage'
 import CheckoutPage from '@/pages/CheckoutPage'
 
 export const router = createBrowserRouter([
@@ -31,7 +33,11 @@ export const router = createBrowserRouter([
       },
       {
         element: <ProtectedRoute role="ATTENDEE" />,
-        children: [{ path: 'checkout/:reservationId', element: <CheckoutPage /> }],
+        children: [
+          { path: 'checkout/:reservationId', element: <CheckoutPage /> },
+          { path: 'bookings', element: <BookingsPage /> },
+          { path: 'tickets/:bookingId', element: <TicketPage /> },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -34,3 +34,5 @@ app:
     hold-duration: ${RESERVATION_HOLD_DURATION:5m}
     max-per-reservation: ${RESERVATION_MAX_PER_RESERVATION:6}
     expiry-interval: ${RESERVATION_EXPIRY_INTERVAL:30s}
+  bookings:
+    cancellation-cutoff-hours: ${BOOKING_CANCELLATION_CUTOFF_HOURS:24}

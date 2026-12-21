@@ -4,7 +4,7 @@ import { isTransientError } from '@/api/client'
 import { getReservation, releaseReservation, reserveTickets } from '@/api/reservations'
 import { eventKeys } from '@/hooks/useEvents'
 
-const reservationKey = (id: string) => ['reservations', id] as const
+export const reservationKey = (id: string) => ['reservations', id] as const
 
 interface Attempt {
   quantity: number

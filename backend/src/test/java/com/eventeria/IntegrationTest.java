@@ -99,6 +99,10 @@ public abstract class IntegrationTest {
 
     protected record TestUser(UUID id, String token) {}
 
+    protected TestUser anonymous() {
+        return new TestUser(UUID.randomUUID(), null);
+    }
+
     protected TestUser register(Role role) throws Exception {
         int n = SEQUENCE.incrementAndGet();
         Map<String, Object> body = Map.of(

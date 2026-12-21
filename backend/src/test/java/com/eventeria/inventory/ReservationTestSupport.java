@@ -12,7 +12,7 @@ import java.util.UUID;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-abstract class ReservationTestSupport extends IntegrationTest {
+public abstract class ReservationTestSupport extends IntegrationTest {
 
     protected UUID publishedEvent(int capacity) throws Exception {
         TestUser organizer = register(Role.ORGANIZER);

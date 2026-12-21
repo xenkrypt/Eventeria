@@ -43,6 +43,11 @@ export function Navbar() {
           <NavLink to="/" end className={linkClass} onClick={close}>
             Events
           </NavLink>
+          {user?.role === 'ATTENDEE' && (
+            <NavLink to="/bookings" className={linkClass} onClick={close}>
+              My tickets
+            </NavLink>
+          )}
           {user?.role === 'ORGANIZER' && (
             <>
               <NavLink to="/organizer/events" end className={linkClass} onClick={close}>

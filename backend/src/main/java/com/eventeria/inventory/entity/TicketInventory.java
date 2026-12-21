@@ -52,4 +52,19 @@ public class TicketInventory {
         }
         held -= quantity;
     }
+
+    public void confirm(int quantity) {
+        if (quantity > held) {
+            throw new IllegalStateException("Cannot confirm more tickets than are held");
+        }
+        held -= quantity;
+        confirmed += quantity;
+    }
+
+    public void releaseConfirmed(int quantity) {
+        if (quantity > confirmed) {
+            throw new IllegalStateException("Cannot release more tickets than are confirmed");
+        }
+        confirmed -= quantity;
+    }
 }

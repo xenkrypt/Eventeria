@@ -42,4 +42,35 @@ class TicketInventoryTest {
         assertThatThrownBy(() -> inventory.release(3)).isInstanceOf(IllegalStateException.class);
         assertThat(inventory.getHeld()).isEqualTo(2);
     }
+
+    @Test
+    void confirmingMovesTicketsFromHeldToConfirmed() {
+        inventory.hold(4);
+
+        inventory.confirm(3);
+
+        assertThat(inventory.getHeld()).isEqualTo(1);
+        assertThat(inventory.getConfirmed()).isEqualTo(3);
+        assertThat(inventory.available()).isEqualTo(6);
+    }
+
+    @Test
+    void cannotConfirmMoreThanHeld() {
+        inventory.hold(2);
+
+        assertThatThrownBy(() -> inventory.confirm(3)).isInstanceOf(IllegalStateException.class);
+        assertThat(inventory.getConfirmed()).isZero();
+    }
+
+    @Test
+    void releasingConfirmedTicketsMakesThemAvailableAgain() {
+        inventory.hold(5);
+        inventory.confirm(5);
+
+        inventory.releaseConfirmed(2);
+
+        assertThat(inventory.getConfirmed()).isEqualTo(3);
+        assertThat(inventory.available()).isEqualTo(7);
+        assertThatThrownBy(() -> inventory.releaseConfirmed(4)).isInstanceOf(IllegalStateException.class);
+    }
 }

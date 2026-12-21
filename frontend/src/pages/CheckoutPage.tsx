@@ -32,7 +32,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Your reservation</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Checkout</h1>
       <div className="rounded-2xl border p-6">
         <CheckoutDetails key={reservation.data.id} reservation={reservation.data} />
       </div>
