@@ -98,6 +98,7 @@ public abstract class IntegrationTest {
         registry.add("app.kafka.retry-interval", () -> "100ms");
         registry.add("app.kafka.max-retries", () -> "2");
         registry.add("app.outbox.send-timeout", () -> "3s");
+        registry.add("app.analytics.time-zone", () -> "Asia/Kolkata");
         registry.add("spring.kafka.producer.properties.max.block.ms", () -> "2000");
         registry.add("spring.kafka.producer.properties.request.timeout.ms", () -> "2000");
         registry.add("spring.kafka.producer.properties.delivery.timeout.ms", () -> "6000");

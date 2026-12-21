@@ -134,7 +134,7 @@ public class EventService {
         return inventory.availableTickets(source.stream().map(Event::getId).toList());
     }
 
-    private Event loadOwned(UUID organizerId, UUID id) {
+    public Event loadOwned(UUID organizerId, UUID id) {
         Event event = events.findById(id).orElseThrow(() -> new ResourceNotFoundException("Event not found"));
         if (!event.getOrganizer().getId().equals(organizerId)) {
             throw new ForbiddenOperationException("You can only manage your own events");

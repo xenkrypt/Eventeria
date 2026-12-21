@@ -7,6 +7,7 @@ import com.eventeria.bookings.event.BookingEventPayload;
 import com.eventeria.common.kafka.KafkaContract;
 import com.eventeria.messaging.MessagingTestSupport;
 import com.eventeria.notifications.consumer.BookingEventListener;
+import com.eventeria.notifications.service.BookingEventNotifier;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,7 +57,8 @@ class NotificationConsumerIntegrationTest extends MessagingTestSupport {
         awaitNotifications(buyer.id(), 2);
         await().during(java.time.Duration.ofSeconds(2)).atMost(java.time.Duration.ofSeconds(10))
                 .until(() -> notificationCount(buyer.id()) == 2);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM processed_events WHERE event_id = ?", Long.class, messageId))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM processed_events WHERE consumer_name = ? AND event_id = ?", Long.class,
+                BookingEventNotifier.CONSUMER_NAME, messageId))
                 .isEqualTo(1);
     }
 

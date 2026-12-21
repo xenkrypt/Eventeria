@@ -1,6 +1,7 @@
 package com.eventeria.notifications.service;
 
 import com.eventeria.auth.repository.UserRepository;
+import com.eventeria.bookings.event.BookingEventMessage;
 import com.eventeria.bookings.event.BookingEventPayload;
 import com.eventeria.bookings.event.BookingEventType;
 import com.eventeria.common.kafka.ProcessedEventRepository;
@@ -8,7 +9,6 @@ import com.eventeria.notifications.entity.Notification;
 import com.eventeria.notifications.entity.NotificationType;
 import com.eventeria.notifications.repository.NotificationRepository;
 import java.time.Clock;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,18 +28,19 @@ public class BookingEventNotifier {
 
     /** The processed-events row and the notification commit together, so a redelivery can never add a second one. */
     @Transactional
-    public void notify(UUID messageId, BookingEventType type, BookingEventPayload payload) {
-        if (!processedEvents.markProcessed(CONSUMER_NAME, messageId, clock.instant())) {
-            log.debug("Message {} was already processed, skipping", messageId);
+    public void notify(BookingEventMessage message) {
+        if (!processedEvents.markProcessed(CONSUMER_NAME, message.messageId(), clock.instant())) {
+            log.debug("Message {} was already processed, skipping", message.messageId());
             return;
         }
+        BookingEventPayload payload = message.payload();
         notifications.saveAndFlush(Notification.builder()
                 .user(users.getReferenceById(payload.userId()))
                 .bookingId(payload.bookingId())
-                .type(type == BookingEventType.BOOKING_CONFIRMED
+                .type(message.type() == BookingEventType.BOOKING_CONFIRMED
                         ? NotificationType.BOOKING_CONFIRMED
                         : NotificationType.BOOKING_CANCELLED)
-                .message(messageFor(type, payload))
+                .message(messageFor(message.type(), payload))
                 .build());
     }
 

@@ -4,12 +4,14 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import BookingsPage from '@/pages/BookingsPage'
 import DiscoveryPage from '@/pages/DiscoveryPage'
 import EventCreatePage from '@/pages/EventCreatePage'
+import EventAnalyticsPage from '@/pages/EventAnalyticsPage'
 import EventDetailPage from '@/pages/EventDetailPage'
 import EventEditPage from '@/pages/EventEditPage'
 import LoginPage from '@/pages/LoginPage'
 import NotAllowedPage from '@/pages/NotAllowedPage'
 import NotificationsPage from '@/pages/NotificationsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import OrganizerDashboardPage from '@/pages/OrganizerDashboardPage'
 import OrganizerEventsPage from '@/pages/OrganizerEventsPage'
 import SignupPage from '@/pages/SignupPage'
 import TicketPage from '@/pages/TicketPage'
@@ -27,9 +29,11 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute role="ORGANIZER" />,
         children: [
+          { path: 'organizer/dashboard', element: <OrganizerDashboardPage /> },
           { path: 'organizer/events', element: <OrganizerEventsPage /> },
           { path: 'organizer/events/new', element: <EventCreatePage /> },
           { path: 'organizer/events/:id/edit', element: <EventEditPage /> },
+          { path: 'organizer/events/:id/analytics', element: <EventAnalyticsPage /> },
         ],
       },
       {

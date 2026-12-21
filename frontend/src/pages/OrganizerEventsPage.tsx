@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CalendarDays, MapPin, Pencil, Plus } from 'lucide-react'
+import { CalendarDays, ChartColumn, MapPin, Pencil, Plus } from 'lucide-react'
 import { EventPoster } from '@/components/events/EventPoster'
 import { StatusBadge } from '@/components/events/StatusBadge'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -83,6 +83,11 @@ export default function OrganizerEventsPage() {
                     <Link to={`/events/${event.id}`}>View</Link>
                   </Button>
                 )}
+                <Button variant="outline" asChild>
+                  <Link to={`/organizer/events/${event.id}/analytics`}>
+                    <ChartColumn /> Analytics
+                  </Link>
+                </Button>
                 <Button variant="outline" asChild>
                   <Link to={`/organizer/events/${event.id}/edit`}>
                     <Pencil /> Edit

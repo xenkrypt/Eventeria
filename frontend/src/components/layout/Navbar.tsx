@@ -53,6 +53,9 @@ export function Navbar() {
           )}
           {user?.role === 'ORGANIZER' && (
             <>
+              <NavLink to="/organizer/dashboard" className={linkClass} onClick={close}>
+                Dashboard
+              </NavLink>
               <NavLink to="/organizer/events" end className={linkClass} onClick={close}>
                 My events
               </NavLink>
