@@ -6,7 +6,6 @@
 
 **Discover events, book tickets without overselling, and follow sales live.**
 
-[![CI](https://github.com/xenkrypt/Eventeria/actions/workflows/ci.yml/badge.svg)](https://github.com/xenkrypt/Eventeria/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F)
 ![React](https://img.shields.io/badge/React-18-61DAFB)
